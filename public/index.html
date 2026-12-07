@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#071226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>🎄 Новогодние игры</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="dark">
+<div class="snow" aria-hidden="true"></div>
+
+<!-- ЛЕВАЯ ПАНЕЛЬ С ПИТОМЦЕМ -->
+<aside class="left-panel" id="left-panel">
+  <div class="pet-box">
+    <div class="pet-avatar" id="pet-avatar">🥚</div>
+    <div class="pet-name">Питомец <b id="pet-lvl">1</b> ур.</div>
+    <div class="pet-evolution">🥚 → 🐣 → 🐥 → 🐧 → 🦅</div>
+    <div class="pet-actions">
+      <button class="btn-feed" id="btn-feed">🍖 Покормить</button>
+      <button class="btn-shop" id="btn-shop">🛒 Магазин</button>
+    </div>
+  </div>
+  <div class="currency-box">
+    <span>💰</span> <b id="user-currency">0</b>
+  </div>
+</aside>
+
+<main id="menu" class="screen active">
+  <header>
+    <h1>🎄 Новогодние игры 🎄</h1>
+    <div class="countdown">
+      <span>До Нового года:</span>
+      <div class="countdown-grid">
+        <div><b id="cd-days">0</b><small>дн</small></div>
+        <div><b id="cd-hours">0</b><small>ч</small></div>
+        <div><b id="cd-minutes">0</b><small>мин</small></div>
+        <div><b id="cd-seconds">0</b><small>сек</small></div>
+      </div>
+    </div>
+    <div class="player-bar">
+      <button class="burger-btn" id="btn-sidebar" aria-label="Меню">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="player-stat">🏅 Ур. <b id="player-level">1</b></div>
+      <div class="player-stat">⭐ <b id="player-score">0</b></div>
+      <div class="player-stat">🏆 <b id="player-ach">0</b>/<b id="player-ach-total">22</b></div>
+    </div>
+  </header>
+
+  <div class="games-grid">
+    <div class="game-card" data-game="catch"><div class="icon">⛄</div><h2>Спаси Ёлку</h2><p>Лови украшения</p><button>Играть</button></div>
+    <div class="game-card" data-game="shooter"><div class="icon">❄️</div><h2>Снежный Тир</h2><p>30 секунд</p><button>Играть</button></div>
+    <div class="game-card" data-game="memory"><div class="icon">🧠</div><h2>Memory</h2><p>Найди пары</p><button>Играть</button></div>
+    <div class="game-card" data-game="g2048"><div class="icon">🔢</div><h2>2048</h2><p>Собери 2048</p><button>Играть</button></div>
+    <div class="game-card" data-game="snake"><div class="icon">🐍</div><h2>Змейка</h2><p>Собирай снежинки</p><button>Играть</button></div>
+    <div class="game-card" data-game="flappy"><div class="icon">🦌</div><h2>Flappy Santa</h2><p>Пролетай между ёлками</p><button>Играть</button></div>
+    <div class="game-card" data-game="puzzle15"><div class="icon">🧩</div><h2>Пятнашки</h2><p>Собери числа</p><button>Играть</button></div>
+    <div class="game-card" data-game="simon"><div class="icon">🎨</div><h2>Simon</h2><p>Повторяй</p><button>Играть</button></div>
+    <div class="game-card online" data-game="tictactoe"><div class="icon">❌⭕</div><h2>Крестики-нолики</h2><p>2 игрока · онлайн</p><button>Играть</button></div>
+    <div class="game-card online" data-game="teamquiz"><div class="icon">🎅</div><h2>Командная викторина</h2><p>2+ игроков · онлайн</p><button>Играть</button></div>
+    <div class="game-card online" data-game="words"><div class="icon">📝</div><h2>Слова</h2><p>2+ игроков · онлайн</p><button>Играть</button></div>
+  </div>
+
+  <div class="menu-actions">
+    <button class="btn-secondary" id="btn-random">🎲 Случайная игра</button>
+  </div>
+  <footer>Сделано с ❄️</footer>
+</main>
+
+<main id="catch-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button>
+    <div class="stats"><span>Очки: <b id="catch-score">0</b></span><span>Жизни: <b id="catch-lives">3</b></span><span>Время: <b id="catch-time">60</b>с</span></div>
+    <button class="btn-pause" id="catch-pause">⏸</button></div>
+  <canvas id="catch-canvas" width="800" height="500"></canvas>
+  <div class="game-over hidden" id="catch-over"><h2>Игра окончена!</h2><p>Результат: <b id="catch-final">0</b></p><p>Лучший: <b id="catch-best">0</b></p><button class="restart">Заново</button></div>
+</main>
+
+<main id="shooter-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button>
+    <div class="stats"><span>Очки: <b id="shooter-score">0</b></span><span>Время: <b id="shooter-time">30</b>с</span></div></div>
+  <div id="shooter-area"></div>
+  <div class="game-over hidden" id="shooter-over"><h2>Время вышло!</h2><p>Поймано: <b id="shooter-final">0</b></p><p>Лучший: <b id="shooter-best">0</b></p><button class="restart">Заново</button></div>
+</main>
+
+<main id="memory-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button>
+    <div class="stats"><span>Ходы: <b id="memory-moves">0</b></span><span>Пары: <b id="memory-pairs">0</b>/<b id="memory-total">8</b></span></div></div>
+  <div id="memory-board" class="memory-board"></div>
+  <div class="game-over hidden" id="memory-over"><h2>🎉 Все пары!</h2><p>Ходов: <b id="memory-final-moves">0</b></p><p>Время: <b id="memory-final-time">0</b>с</p><button class="restart">Заново</button></div>
+</main>
+
+<main id="g2048-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button>
+    <div class="stats"><span>Очки: <b id="g2048-score">0</b></span><span>Рекорд: <b id="g2048-best">0</b></span></div></div>
+  <div id="g2048-board" class="g2048-board"></div>
+  <p class="hint">Стрелки или свайп</p>
+  <div class="game-over hidden" id="g2048-over"><h2>Игра окончена!</h2><p>Очки: <b id="g2048-final">0</b></p><button class="restart">Заново</button></div>
+</main>
+
+<main id="snake-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button>
+    <div class="stats"><span>Счёт: <b id="snake-score">0</b></span><span>Рекорд: <b id="snake-best">0</b></span></div></div>
+  <canvas id="snake-canvas" width="400" height="400"></canvas>
+  <p class="hint">Стрелки / свайп</p>
+  <div class="game-over hidden" id="snake-over"><h2>Змейка разбилась!</h2><p>Счёт: <b id="snake-final">0</b></p><button class="restart">Заново</button></div>
+</main>
+
+<main id="flappy-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button>
+    <div class="stats"><span>Счёт: <b id="flappy-score">0</b></span><span>Рекорд: <b id="flappy-best">0</b></span></div></div>
+  <canvas id="flappy-canvas" width="400" height="500"></canvas>
+  <p class="hint">Клик / пробел</p>
+  <div class="game-over hidden" id="flappy-over"><h2>Персонаж упал!</h2><p>Счёт: <b id="flappy-final">0</b></p><button class="restart">Заново</button></div>
+</main>
+
+<main id="puzzle15-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button>
+    <div class="stats"><span>Ходы: <b id="puzzle-moves">0</b></span><span>Время: <b id="puzzle-time">0</b>с</span></div></div>
+  <div id="puzzle-board" class="puzzle-board"></div>
+  <div class="game-over hidden" id="puzzle-over"><h2>🎉 Собрано!</h2><p>Ходов: <b id="puzzle-final-moves">0</b></p><p>Время: <b id="puzzle-final-time">0</b>с</p><button class="restart">Заново</button></div>
+</main>
+
+<main id="simon-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button>
+    <div class="stats"><span>Уровень: <b id="simon-level">1</b></span><span>Рекорд: <b id="simon-best">0</b></span></div></div>
+  <div id="simon-status" class="simon-status">Нажмите «Старт»</div>
+  <div id="simon-board" class="simon-board">
+    <div class="simon-pad green" data-i="0"></div>
+    <div class="simon-pad red" data-i="1"></div>
+    <div class="simon-pad yellow" data-i="2"></div>
+    <div class="simon-pad blue" data-i="3"></div>
+  </div>
+  <button id="simon-start" class="restart">Старт</button>
+</main>
+
+<main id="tictactoe-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button>
+    <div class="stats"><span>Вы: <b id="ttt-me">-</b></span><span>Ход: <b id="ttt-turn">-</b></span></div></div>
+  <div id="ttt-status" class="simon-status">Создаём партию...</div>
+  <div id="ttt-board" class="ttt-board"></div>
+  <div class="game-over hidden" id="ttt-result"><h2 id="ttt-result-text"></h2><button class="restart" onclick="openScreen('menu')">В меню</button></div>
+</main>
+
+<main id="teamquiz-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button>
+    <div class="stats"><span>Игроки: <b id="tq-count">0</b></span><span>Вопрос: <b id="tq-qnum">0</b></span></div></div>
+  <div id="tq-status" class="simon-status">Создаём партию...</div>
+  <div id="tq-content"></div>
+  <div class="game-over hidden" id="tq-result"><h2>Игра окончена!</h2><div id="tq-scores"></div><button class="restart" onclick="openScreen('menu')">В меню</button></div>
+</main>
+
+<main id="words-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button>
+    <div class="stats"><span>Игроки: <b id="words-count">0</b></span><span>Время: <b id="words-timer">0</b>с</span></div></div>
+  <div id="words-status" class="simon-status">Создаём партию...</div>
+  <div id="words-content"></div>
+  <div class="game-over hidden" id="words-result"><h2>Игра окончена!</h2><div id="words-scores"></div><button class="restart" onclick="openScreen('menu')">В меню</button></div>
+</main>
+
+<main id="leaderboard-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button><h2>🏆 Топ-10 игроков</h2></div>
+  <div id="leaderboard-list" class="leaderboard-list"></div>
+</main>
+
+<main id="team-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button><h2>👥 Команда</h2></div>
+  <div id="team-content"></div>
+</main>
+
+<main id="achievements-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button><h2>🎯 Достижения</h2></div>
+  <div id="achievements-list" class="achievements-list"></div>
+</main>
+
+<main id="records-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button><h2>📊 Рекорды</h2></div>
+  <div class="records-tabs" id="records-tabs"></div>
+  <div id="records-list" class="records-list"></div>
+</main>
+
+<main id="settings-screen" class="screen">
+  <div class="game-header"><button class="back">← Назад</button><h2>⚙️ Настройки</h2></div>
+  <div class="settings-list">
+    <!-- ТЕМА -->
+    <div class="setting-row">
+      <span>🎨 Тема</span>
+      <select id="opt-theme" class="input-text" style="max-width:150px">
+        <option value="dark">Тёмная</option>
+        <option value="light">Светлая</option>
+        <option value="pink">Розовая</option>
+        <option value="purple">Фиолетовая</option>
+        <option value="red">Красная</option>
+      </select>
+    </div>
+    <!-- ИМЯ -->
+    <div class="setting-row">
+      <span>👤 Имя</span>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="opt-username" class="input-text" placeholder="Ваш ник" maxlength="20">
+        <button class="btn-secondary" id="btn-save-username">ОК</button>
+      </div>
+    </div>
+    <!-- СКИН -->
+    <div class="setting-row">
+      <span>🎭 Персонаж</span>
+      <select id="opt-skin" class="input-text" style="max-width:150px">
+        <option value="⛄">Снеговик</option>
+        <option value="🎅">Дед Мороз</option>
+        <option value="🦌">Олень</option>
+        <option value="🧝">Эльф</option>
+        <option value="🐧">Пингвин</option>
+        <option value="🐻">Медведь</option>
+        <option value="🦊">Лиса</option>
+        <option value="🐰">Заяц</option>
+        <option value="🤖">Робот</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <span>🖼️ Аватар</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <img id="avatar-preview" class="avatar-preview" alt="">
+        <input type="file" id="avatar-input" accept="image/*" hidden>
+        <button class="btn-secondary" id="avatar-btn">Загрузить</button>
+      </div>
+    </div>
+    <div class="setting-row"><span>🔊 Звук</span><label class="switch"><input type="checkbox" id="opt-sound"><span></span></label></div>
+    <div class="setting-row"><span>🗑️ Сбросить прогресс</span><button class="btn-danger" id="btn-reset">Сбросить</button></div>
+  </div>
+</main>
+
+<!-- МОДАЛКА АВТОРИЗАЦИИ -->
+<div id="auth-modal" class="modal hidden">
+  <div class="modal-content">
+    <button class="modal-close" id="auth-close">×</button>
+    <h2 id="auth-title">Вход</h2>
+    <form id="auth-form">
+      <input type="text" id="auth-username" placeholder="Ваше имя" style="display:none" maxlength="20">
+      <input type="email" id="auth-email" placeholder="Email" required>
+      <input type="password" id="auth-password" placeholder="Пароль (мин. 6)" required minlength="6">
+      <button type="submit" class="restart" id="auth-submit" style="width:100%">Войти</button>
+      <p id="auth-error" class="error-msg"></p>
+    </form>
+    <p class="auth-toggle"><span id="auth-toggle-text">Нет аккаунта?</span> <a href="#" id="auth-toggle-link">Регистрация</a></p>
+  </div>
+</div>
+
+<!-- МОДАЛКА МАГАЗИНА -->
+<div id="shop-modal" class="modal hidden">
+  <div class="modal-content">
+    <button class="modal-close" id="shop-close">×</button>
+    <h2>🛒 Магазин питомца</h2>
+    <p style="text-align:center;margin-bottom:15px;font-size:16px">Ваши монеты: <b id="shop-currency" style="color:var(--accent)">0</b> 🪙</p>
+    <div class="shop-list">
+      <div class="shop-item">
+        <span>🍖 Вкусняшка (+1 ур.)</span>
+        <button class="btn-secondary" onclick="buyPetItem('food', 50, 1)">50 🪙</button>
+      </div>
+      <div class="shop-item">
+        <span>🧸 Игрушка (+3 ур.)</span>
+        <button class="btn-secondary" onclick="buyPetItem('toy', 150, 3)">150 🪙</button>
+      </div>
+      <div class="shop-item">
+        <span>🎩 Шляпа (+5 ур.)</span>
+        <button class="btn-secondary" onclick="buyPetItem('hat', 300, 5)">300 🪙</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+<aside id="sidebar" class="sidebar">
+  <button class="sidebar-close" id="sidebar-close">×</button>
+  <div class="sidebar-header">
+    <div class="sidebar-avatar-wrap">
+      <img id="sidebar-avatar" class="sidebar-avatar-img" style="display:none" alt="">
+      <div id="sidebar-avatar-letter" class="sidebar-avatar-letter">?</div>
+    </div>
+    <div id="sidebar-email" class="sidebar-email">Гость</div>
+    <div class="sidebar-stats">
+      <div><b id="sb-level">1</b><small>уровень</small></div>
+      <div><b id="sb-score">0</b><small>очки</small></div>
+      <div><b id="sb-ach">0</b><small>достижения</small></div>
+    </div>
+    <div id="sidebar-auth" class="sidebar-auth"></div>
+  </div>
+  <nav class="sidebar-menu">
+    <button class="sidebar-item" id="sb-leaderboard">🏆 Рейтинг</button>
+    <button class="sidebar-item" id="sb-teams">👥 Команда</button>
+    <button class="sidebar-item" id="sb-achievements">🎯 Достижения</button>
+    <button class="sidebar-item" id="sb-records">📊 Рекорды</button>
+    <button class="sidebar-item" id="sb-settings">⚙️ Настройки</button>
+    <button class="sidebar-item" id="sb-share">📤 Поделиться</button>
+  </nav>
+</aside>
+
+<div id="toasts"></div>
+
+<script src="core.js"></script>
+<script src="games.js"></script>
+<script src="online.js"></script>
+</body>
+</html>

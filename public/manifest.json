@@ -1,0 +1,12 @@
+{
+  "name": "Новогодние игры",
+  "short_name": "🎄 Игры",
+  "description": "8 офлайн-игр + 3 онлайн-игры",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071226",
+  "theme_color": "#071226",
+  "lang": "ru",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
