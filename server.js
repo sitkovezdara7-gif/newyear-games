@@ -34,6 +34,6 @@ app.get(/^(?!\/api).*/, (req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });
 
-app.listen(config.PORT, () => {
-  console.log(`🎄 Сервер: http://localhost:${config.PORT}`);
+app.listen(config.PORT, '0.0.0.0', () => {
+  console.log(`🎄 Сервер доступен на порту ${config.PORT}`);
 });

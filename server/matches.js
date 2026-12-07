@@ -4,25 +4,30 @@ const { requireAuth } = require('./middleware');
 
 const router = express.Router();
 
-router.get('/', requireAuth, (req, res) => {
-  const rows = db.prepare(`
+router.get('/', requireAuth, async (req, res) => {
+  const rows = (await db.execute(`
     SELECT m.id, m.game_type, m.status, m.max_players, m.created_at,
            (SELECT COUNT(*) FROM match_players WHERE match_id = m.id) as players_count
     FROM matches m
     WHERE m.status IN ('waiting','active')
     ORDER BY m.created_at DESC LIMIT 30
-  `).all();
+  `)).rows;
   res.json(rows);
 });
 
-router.get('/:id', requireAuth, (req, res) => {
-  const m = db.prepare('SELECT * FROM matches WHERE id = ?').get(req.params.id);
+router.get('/:id', requireAuth, async (req, res) => {
+  const m = (await db.execute({ sql: 'SELECT * FROM matches WHERE id = ?', args: [req.params.id] })).rows[0];
   if (!m) return res.status(404).json({ error: 'Партия не найдена' });
-  const players = db.prepare(`
-    SELECT mp.user_id, mp.slot, mp.score, u.email, u.avatar
-    FROM match_players mp JOIN users u ON u.id = mp.user_id
-    WHERE mp.match_id = ?
-  `).all(m.id);
+  
+  const players = (await db.execute({
+    sql: `
+      SELECT mp.user_id, mp.slot, mp.score, u.email, u.avatar
+      FROM match_players mp JOIN users u ON u.id = mp.user_id
+      WHERE mp.match_id = ?
+    `,
+    args: [m.id]
+  })).rows;
+  
   res.json({
     id: m.id, gameType: m.game_type, status: m.status,
     state: JSON.parse(m.state || '{}'),
@@ -34,13 +39,15 @@ router.get('/:id', requireAuth, (req, res) => {
   });
 });
 
-router.post('/:id/action', requireAuth, (req, res) => {
-  const m = db.prepare('SELECT * FROM matches WHERE id = ?').get(req.params.id);
+router.post('/:id/action', requireAuth, async (req, res) => {
+  const m = (await db.execute({ sql: 'SELECT * FROM matches WHERE id = ?', args: [req.params.id] })).rows[0];
   if (!m) return res.status(404).json({ error: 'Партия не найдена' });
-  const players = db.prepare('SELECT * FROM match_players WHERE match_id = ?').all(m.id);
+  
+  const players = (await db.execute({ sql: 'SELECT * FROM match_players WHERE match_id = ?', args: [m.id] })).rows;
   if (!players.find(p => p.user_id === req.user.uid)) {
     return res.status(403).json({ error: 'Вы не участник партии' });
   }
+  
   const state = JSON.parse(m.state || '{}');
   const handlers = { tictactoe, teamquiz, words };
   const handler = handlers[m.game_type];
@@ -49,21 +56,33 @@ router.post('/:id/action', requireAuth, (req, res) => {
   const result = handler(state, players, req.user.uid, req.body || {});
   if (result.error) return res.status(400).json({ error: result.error });
 
-  db.prepare('UPDATE matches SET state = ?, status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-    .run(JSON.stringify(state), result.status || m.status, m.id);
+  try {
+    await db.execute({
+      sql: 'UPDATE matches SET state = ?, status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      args: [JSON.stringify(state), result.status || m.status, m.id]
+    });
 
-  if (result.scores) {
-    for (const [uid, score] of Object.entries(result.scores)) {
-      db.prepare('UPDATE match_players SET score = ? WHERE match_id = ? AND user_id = ?')
-        .run(score, m.id, Number(uid));
-      // Начисляем очки в профиль при завершении
-      if (result.status === 'finished' && score > 0) {
-        db.prepare('UPDATE profiles SET total_score = total_score + ? WHERE user_id = ?')
-          .run(score * 5, Number(uid));
+    if (result.scores) {
+      for (const [uid, score] of Object.entries(result.scores)) {
+        await db.execute({
+          sql: 'UPDATE match_players SET score = ? WHERE match_id = ? AND user_id = ?',
+          args: [score, m.id, Number(uid)]
+        });
+        
+        // Начисляем очки в профиль при завершении
+        if (result.status === 'finished' && score > 0) {
+          await db.execute({
+            sql: 'UPDATE profiles SET total_score = total_score + ? WHERE user_id = ?',
+            args: [score * 5, Number(uid)]
+          });
+        }
       }
     }
+    res.json({ ok: true });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'Ошибка при сохранении хода' });
   }
-  res.json({ ok: true });
 });
 
 /* ---------- Крестики-нолики ---------- */
@@ -74,8 +93,10 @@ function tictactoe(state, players, uid, action) {
   if (state.turn !== symbol) return { error: 'Не ваш ход' };
   const { cell } = action;
   if (cell == null || cell < 0 || cell > 8 || state.board[cell]) return { error: 'Неверный ход' };
+  
   state.board[cell] = symbol;
   const winner = checkTTT(state.board);
+  
   if (winner) {
     state.winner = winner;
     const scores = {};
@@ -85,6 +106,7 @@ function tictactoe(state, players, uid, action) {
     }
     return { status: 'finished', scores };
   }
+  
   state.turn = symbol === 'X' ? 'O' : 'X';
   return { status: 'active' };
 }
@@ -100,19 +122,24 @@ function teamquiz(state, players, uid, action) {
   const { questionIdx, choice } = action;
   if (questionIdx !== state.current) return { error: 'Вопрос уже закрыт' };
   if (state.answers[uid]) return { error: 'Вы уже ответили' };
+  
   state.answers[uid] = { choice, at: Date.now() };
+  
   if (Object.keys(state.answers).length === players.length) {
     const q = state.questions[state.current];
     const correct = Object.entries(state.answers)
       .filter(([_, a]) => a.choice === q.correct)
       .sort((a, b) => a[1].at - b[1].at);
+    
     state.scores = state.scores || {};
     correct.forEach(([u], i) => {
       state.scores[u] = (state.scores[u] || 0) + Math.max(10 - i * 3, 3);
     });
+    
     state.current++;
     state.answers = {};
     state.startedAt = Date.now();
+    
     if (state.current >= state.questions.length) {
       return { status: 'finished', scores: state.scores };
     }
@@ -125,7 +152,9 @@ function words(state, players, uid, action) {
   if (Date.now() > state.roundEnd) return { error: 'Раунд окончен' };
   const { words: list } = action;
   if (!Array.isArray(list)) return { error: 'Неверный формат' };
+  
   state.submissions[uid] = list.slice(0, 10);
+  
   if (Object.keys(state.submissions).length === players.length) {
     const all = {};
     for (const [u, arr] of Object.entries(state.submissions)) {
@@ -135,6 +164,7 @@ function words(state, players, uid, action) {
         all[key] = (all[key] || 0) + 1;
       }
     }
+    
     state.scores = state.scores || {};
     for (const [u, arr] of Object.entries(state.submissions)) {
       for (const w of arr) {
